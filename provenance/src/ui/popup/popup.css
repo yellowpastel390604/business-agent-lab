@@ -30,6 +30,7 @@ label { display: block; margin: 10px 0 4px; font-size: 12px; color: var(--muted)
 h2 + label { margin-top: 0; }
 select { width: 100%; padding: 8px 28px 8px 11px; font: inherit; color: var(--fg); background-color: var(--fill); border: 0; border-radius: 10px; }
 select:focus-visible, button:focus-visible, input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
+.model-note { margin-top: 4px; white-space: pre-line; line-height: 1.4; }
 .note { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
 [hidden] { display: none !important; }
 footer { display: flex; gap: 8px; }

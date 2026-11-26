@@ -5,6 +5,7 @@
 import { DEFAULTS, originsFor } from '../../shared/config.js';
 import { PENDING_SITE, siteScriptId } from '../../shared/messages.js';
 import { freeModels } from '../shared/free-models.js';
+import { modelNote } from '../shared/model-notes.js';
 import { checkKey, showQuota } from '../shared/openrouter-account.js';
 import { $ } from '../shared/dom.js';
 
@@ -16,6 +17,14 @@ let current = DEFAULTS;   // saved settings, kept so click handlers can call per
 let site = null;          // { host, origin, tabId } of the active tab when it is a normal web page
 
 const siteOrigins = s => originsFor([...new Set([...s.trustedDomains, ...s.koreanDomains, ...s.perspectiveDomains])]);
+
+let models = [];          // the live free-model list, for the notes under the pickers
+
+/** Shows the chosen model's intro under its picker. */
+function showNote(stage) {
+  const id = $('m-' + stage).value;
+  $('n-' + stage).textContent = modelNote(id, models.find(m => m.id === id));
+}
 
 function fill(select, list, value) {
   const ids = list.map(m => m.id);
@@ -95,6 +104,7 @@ async function init() {
   checkAccess(s);
   loadQuota(s.apiKey);
   for (const st of STAGES) fill($('m-' + st), [], s.models[st] || DEFAULTS.models[st]);
+  STAGES.forEach(showNote);
 
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   try {
@@ -104,8 +114,9 @@ async function init() {
   paintSite();
 
   try {
-    const list = await freeModels();
+    const list = models = await freeModels();
     for (const st of STAGES) fill($('m-' + st), list, s.models[st] || DEFAULTS.models[st]);
+    STAGES.forEach(showNote);
     $('note').textContent = `지금 무료 모델 ${list.length}개를 쓸 수 있어요. 혼잡하면 다음 무료 모델로 자동 전환돼요.`;
   } catch {
     $('note').textContent = '모델 목록을 불러오지 못했어요. 지금 고른 모델은 그대로 쓸 수 있어요.';
@@ -114,6 +125,7 @@ async function init() {
 
 for (const st of STAGES) {
   $('m-' + st).addEventListener('change', async e => {
+    showNote(st);
     const { models } = await chrome.storage.local.get({ models: DEFAULTS.models });
     await chrome.storage.local.set({ models: { ...DEFAULTS.models, ...models, [st]: e.target.value } });
   });

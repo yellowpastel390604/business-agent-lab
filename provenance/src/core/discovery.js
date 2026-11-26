@@ -101,13 +101,15 @@ export async function findCandidates(settings, claim, queries, lang, english = '
 
   // 1. Listed outlets.
   const steps = searchPlan(settings, lang, queries, english);
+  // A step's queries run at once (the pacer still spaces the requests): waiting for one query before
+  // sending the next cost more time than the rare early stop between them saved.
   for (const [si, step] of steps.entries()) {
-    for (const [qi, q] of step.queries.entries()) {
-      pool.push(...await searchListed(q, step.domains, { web: step.web && qi === 0, lang: step.lang }));
-      if (steps.slice(si + 1).some(st => st.required)) continue;
-      const hit = strong(earlyBar);
-      if (hit) return hit;
-    }
+    const found = await Promise.all(step.queries.map((q, qi) =>
+      searchListed(q, step.domains, { web: step.web && qi === 0, lang: step.lang })));
+    pool.push(...found.flat());
+    if (steps.slice(si + 1).some(st => st.required)) continue;
+    const hit = strong(earlyBar);
+    if (hit) return hit;
   }
 
   if (openSearch) {

@@ -145,15 +145,21 @@ Entry point: `runPipeline(text, settings, onStep)` in `src/core/pipeline.js`. Th
 ### Step 3: Check (judge, verify, translate)
 *Model stages `confirm` and `translate` · `verify.js`, `perspectives.js`, `localize.js`*
 
-1. **Confirm.** The model reads the candidates and returns which one is the original report, a verdict, a verbatim quote and a neutral two-to-three-sentence English summary.
+1. **Confirm.** The model reads the candidates and returns which one is the original report, a verdict, a verbatim quote and a neutral two-to-three-sentence English summary. To keep the judgement unbiased, the model never sees outlet names or trust labels (only date, headline and page text), and the candidates come in a pseudo-random order fixed by the claim text, so position cannot sway it and the same claim always gets the same order. Code puts the outlet back on the result.
 2. **Code checks the answer:**
    - the chosen candidate must exist (a made-up number means "no source");
    - the quote must really appear in the fetched page text, otherwise it is dropped;
-   - an unreadable page can never produce **match**, which is downgraded to **판단 불가** (cannot tell).
-3. **Perspectives.** This runs in parallel with the claim traces. Headlines on the topic are gathered from other outlets, one per outlet, and the model picks 2–3 that are framed differently. Picks that point at no real headline are dropped.
-4. **Translate.** All English summaries go to the model in a single batch for translation into Korean. Each translated sentence must pass `isCleanText`. Failures are retried on another model, and if they still fail they are kept in clean English rather than shown with mixed languages.
+   - an unreadable page can never produce **match**, which is downgraded to **판단 불가** (cannot tell);
+   - a **match** whose claim drops limits the source attaches (who it applies to, whether it is decided) becomes **왜곡됨**, but only when the model also says the omission misleads.
+3. **Reliability.** Code rates how well the source was checked (`reliability()` in `verify.js`, no model call) with five checks: quote found on the page, article readable, outlet on the user's lists, another outlet's matching article read, no earlier report found. 4–5 passed = **신뢰도 높음**, 2–3 = **보통**, 0–1 = **낮음**. It rates the evidence, not the verdict; the panel tooltip lists each check.
+4. **Perspectives.** This runs in parallel with the claim traces. Headlines on the topic are gathered from other outlets, one per outlet, and the model picks 2–3 that are framed differently. Picks that point at no real headline are dropped.
+5. **Translate.** All English summaries go to the model in a single batch for translation into Korean. Each translated sentence must pass `isCleanText`. Failures are retried on another model, and if they still fail they are kept in clean English rather than shown with mixed languages.
 
 A typical two-claim trace makes about 6–10 model calls and 10–40 search requests. The search requests are free and need no key.
+
+**Speed.** A search step's queries and the open-search engines run in parallel (the pacer still spaces requests), and a page that has not answered in 8 seconds is skipped. `node dev/run.mjs` prints the time per step (`stats.ms`). In practice the free models, not the searches, dominate: in a live two-claim run on 2026-11-26, searches took about 16 s in total and page reads under 1 s, while the model stages took most of the 108 s, with translation alone at 70 s because every Google model was busy.
+
+**Model notes.** The popup shows a one-line Korean intro under each model picker (`ui/shared/model-notes.js`): hand-written notes (intro, key strength, suited stages) for models this project has tested, otherwise the first sentence of OpenRouter's description plus a strength derived from the context size.
 
 ## 7. Project structure
 

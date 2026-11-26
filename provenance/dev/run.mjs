@@ -53,4 +53,5 @@ const out = await runPipeline(text, settings, undefined, { pageUrl: args.page ? 
 if (out.allFailed) console.log('ALL TRACES FAILED:', out.firstError?.message);
 delete out.firstError;
 console.log(JSON.stringify(out, null, 2));
+console.log('time per step (ms):', JSON.stringify(out.stats.ms));
 console.log(`\nDone in ${((Date.now() - t0) / 1000).toFixed(1)}s | model calls: ${out.stats.calls} (retries ${out.stats.retries}) | tokens in/out: ${out.stats.promptTokens}/${out.stats.completionTokens}`);

@@ -7,6 +7,8 @@ import { tuning, fetchWithTimeout, cleanText, decodeEntities, inDomains } from '
 const MIN_ARTICLE_CHARS = 400;    // less than this is a cookie wall, a teaser or an error page
 const MAX_ARTICLE_CHARS = 12_000;
 const MIN_PARAGRAPH_CHARS = 40;
+/** A news page that has not answered in this time rarely answers at all; the trace moves on without it. */
+const PAGE_TIMEOUT_MS = 8000;
 
 /** Page chrome that never holds the article. */
 const NON_CONTENT = /<(script|style|noscript|svg|nav|header|footer|aside|form)\b[\s\S]*?<\/\1>/gi;
@@ -71,7 +73,7 @@ export async function fetchPage(url, domains, { any = false } = {}) {
   if (!any && !inDomains(url, domains)) return { ok: false, status: 0, error: 'domain not allowed' };
   if (tuning.canRead && !(await tuning.canRead(url))) return { ok: false, status: 0, error: 'no access to this site' };
   try {
-    const res = await fetchWithTimeout(url, { headers: { accept: 'text/html' } });
+    const res = await fetchWithTimeout(url, { headers: { accept: 'text/html' } }, PAGE_TIMEOUT_MS);
     if (!res.ok) return { ok: false, status: res.status, error: `HTTP ${res.status}` };
     if (!/html|xml/i.test(res.headers.get('content-type') || '')) {
       return { ok: false, status: res.status, error: 'not an HTML page' };

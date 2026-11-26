@@ -4,6 +4,16 @@
  */
 export const ko = {
   verdict: { match: '원문과 일치', distorted: '왜곡됨', not_found: '출처 없음', unclear: '판단 불가' },
+  reliability: { high: '신뢰도 높음', medium: '신뢰도 보통', low: '신뢰도 낮음' },
+  reliabilityHint: '판정이 아니라, 출처를 코드가 얼마나 확인했는지예요',
+  /** Each reliability check: [text when passed, text when failed]. */
+  reliabilityCheck: {
+    quote: ['인용문을 원문에서 확인했어요', '원문에서 확인한 인용문이 없어요'],
+    readable: ['기사 본문을 직접 읽었어요', '기사 본문을 열지 못했어요'],
+    listed: ['내 출처 목록의 매체예요', '내 출처 목록 밖의 매체예요'],
+    corroborated: ['다른 매체도 같은 사건을 보도했어요', '같은 사건을 다룬 다른 매체 기사를 찾지 못했어요'],
+    earliest: ['찾은 보도 중 가장 이른 기사예요', '더 이른 보도가 있었거나 날짜를 몰라요']
+  },
   stepNames: ['글 읽기', '원출처 찾기', '확인·요약'],   // one per entry of STEPS in messages.js
 
   // Fixed notes the pipeline adds to results, in the two output languages.

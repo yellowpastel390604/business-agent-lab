@@ -115,4 +115,8 @@ blockquote::before { content: "“"; position: absolute; left: 11px; top: 2px; f
 .back { justify-self: start; border: 0; background: none; color: var(--blue); padding: 0 4px; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tag.rel { margin-left: 0; cursor: help; }
+.tag.rel.high { background: var(--green-bg); color: var(--green); }
+.tag.rel.medium { background: var(--blue-soft); color: var(--blue); }
+.tag.rel.low { background: var(--red-bg); color: var(--red); }
 .tag.warn { margin-left: 0; background: light-dark(rgb(255 159 10 / .16), rgb(255 159 10 / .2)); color: light-dark(#9a5b00, #ffb340); }

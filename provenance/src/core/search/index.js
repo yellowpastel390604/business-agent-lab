@@ -47,8 +47,7 @@ export async function searchListed(query, domains, { web = false, lang = 'en' } 
  */
 export async function searchOpen(query, { lang = 'en', when = '' } = {}) {
   const providers = (OPEN[lang] || OPEN.en).filter(p => !when || p.id === 'naver');
-  const lists = [];
-  for (const p of providers) lists.push(await p.search(query, { lang, when }));
+  const lists = await Promise.all(providers.map(p => p.search(query, { lang, when })));   // different hosts: no shared throttle
   return lists.flat()
     .filter(i => /^https?:/.test(i.url))
     .filter(firstPerUrl());

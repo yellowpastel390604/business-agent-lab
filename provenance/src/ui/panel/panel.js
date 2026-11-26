@@ -47,7 +47,8 @@ const hero = (glyph, title, text, cls = '') =>
 export function summaryText(data) {
   const out = [`Provenance — ${data.topic || '추적 결과'}`, ''];
   for (const c of data.claims) {
-    out.push(`• ${c.claim} — ${ko.verdict[c.verdict] || ko.verdict.unclear}${c.external ? ' (목록 밖 출처)' : ''}`);
+    const rel = c.reliability ? ` · ${ko.reliability[c.reliability.level]}` : '';
+    out.push(`• ${c.claim} — ${ko.verdict[c.verdict] || ko.verdict.unclear}${rel}${c.external ? ' (목록 밖 출처)' : ''}`);
     if (c.url) out.push(`  출처: ${[c.outlet, c.date].filter(Boolean).join(', ')} — ${c.url}`);
     if (c.quote) out.push(`  “${c.quote}”`);
     if (c.summary) out.push(`  ${c.summary}`);
@@ -60,11 +61,19 @@ export function summaryText(data) {
   return out.join('\n').trim();
 }
 
+/** The 신뢰도 tag; hovering it lists the checks behind it. Older cached results have none. */
+function reliabilityTag(r) {
+  if (!r) return null;
+  const why = Object.entries(r.checks).map(([k, ok]) => `${ok ? '✓' : '✗'} ${ko.reliabilityCheck[k][ok ? 0 : 1]}`);
+  return el('span', { class: 'tag rel ' + r.level, textContent: ko.reliability[r.level], title: [ko.reliabilityHint, ...why].join('\n') });
+}
+
 function claimCard(c) {
   const src = [c.date, c.title].filter(Boolean).join(' · ');
   return el('section', { class: 'card claim-card ' + c.verdict },
     el('div', { class: 'chips' },
       el('span', { class: 'chip ' + c.verdict, textContent: `${GLYPH[c.verdict] || '?'}  ${ko.verdict[c.verdict] || ko.verdict.unclear}` }),
+      reliabilityTag(c.reliability),
       c.external ? el('span', { class: 'tag warn', textContent: '목록 밖 출처', title: '내 출처 목록에 없는 매체예요. 링크를 직접 확인해 보세요.' }) : null),
     el('p', { class: 'claim', textContent: c.claim }),
     c.url ? el('div', { class: 'src' }, mono(c.outlet),

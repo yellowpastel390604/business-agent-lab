@@ -337,4 +337,38 @@ globalThis.fetch = real;
   console.log('leak handling OK');
 }
 
+// the confirm model never sees outlet names; results carry a reliability level computed by code
+{
+  let seen = '';
+  globalThis.fetch = async (url, opts) => {
+    if (String(url).includes('openrouter.ai') && JSON.parse(opts.body).messages[0].content.startsWith('You are a provenance')) {
+      seen = JSON.parse(opts.body).messages[1].content;
+      return new Response(JSON.stringify({ choices: [{ message: { content: '{"best":1,"verdict":"distorted","quote":"held its main interest rate at 5% on Thursday","summary":"s"}' } }] }));
+    }
+    return real(url, opts);
+  };
+  const r = (await runPipeline('BoE raised its rate to 6% today per a viral post, big news', { ...DEFAULTS, apiKey: 'k', maxClaims: 1, outputLang: 'en' })).claims[0];
+  globalThis.fetch = real;
+  assert.ok(seen.includes('BoE holds rates') && !/reuters/i.test(seen.split('Candidates:')[1]), 'outlet hidden from the judge');
+  assert.equal(r.reliability.level, 'high', 'quote, readable, listed, earliest: 4 of 5'); assert.equal(r.reliability.checks.corroborated, false);
+}
+{
+  const { reliability } = await import('../src/core/verify.js');
+  const page = { ok: true, text: '' };
+  const a = { url: 'https://a/1', outlet: 'a.com', date: '2026-01-01', page };
+  const b = { url: 'https://b/1', outlet: 'b.com', date: '2026-01-05', page };
+  const high = reliability({ url: a.url, quote: 'q', external: false, date: a.date }, [a, b]);
+  assert.equal(high.level, 'high'); assert.ok(Object.values(high.checks).every(Boolean));
+  const low = reliability({ url: b.url, quote: '', external: true, date: b.date }, [a, { ...b, page: { ok: false } }]);
+  assert.equal(low.level, 'low');
+  assert.equal(reliability({ url: '' }, [a]), null, 'no source, no level');
+}
+// model intros: curated note for known models, OpenRouter's description otherwise
+{
+  const { modelNote } = await import('../src/ui/shared/model-notes.js');
+  assert.match(modelNote('google/gemma-4-31b-it:free', { ctx: 131072 }), /한국어.*\n.*번역.*문맥 131K/s);
+  assert.equal(modelNote('x/y:free', { description: 'A small model.' }), 'A small model.');
+  assert.equal(modelNote('x/y:free', { description: 'A small model.', ctx: 200000 }), 'A small model.\n강점: 긴 기사도 한 번에 읽어요 · 문맥 200K');
+}
+
 console.log('selftest OK');

@@ -24,7 +24,7 @@ Return ONLY JSON: {"queries":["...","..."]${english ? ',"english":"..."' : ''}}`
 };
 
 /** Stage "confirm": which candidate is the original report, and does it support the claim. */
-export const confirmSource = () => `You are a provenance checker. A post made a claim. Below are candidate news articles from trusted outlets. Decide which one (if any) is the original reporting of the claim, then compare what it says with the claim. ${UNTRUSTED}
+export const confirmSource = () => `You are a provenance checker. A post made a claim. Below are candidate news articles. Outlet names are hidden on purpose: judge by what each article says, not by who published it. Decide which one (if any) is the original reporting of the claim, then compare what it says with the claim. ${UNTRUSTED}
 Return ONLY JSON: {"best":<candidate number or null>,"verdict":"match|distorted|not_found|unclear","quote":"<verbatim excerpt of at most 40 words copied from the page in its original language, or empty>","summary":"<2-3 neutral sentences of what the source says, in your own words, written in English>","conditions":["<a limit the source puts on what the claim states, in English>"],"claim_keeps_conditions":<true|false>,"misleading_without":<true|false>}
 - match: the source reports what the claim says. distorted: the source exists but says something materially different (changed numbers, missing context, exaggeration). not_found: no candidate is about this claim. unclear: cannot tell.
 - An article written BEFORE the event (a preview, "set to", "will", "planned") does not disprove a claim that the event happened: if only such articles are about the claim, answer unclear (not not_found) and say in the summary that the sources predate the event.

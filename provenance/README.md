@@ -12,7 +12,7 @@ Provenance is for **everyday readers of Korean and English social media and news
 
 1. extracts the post's factual claims,
 2. searches trusted outlets for the original report and reads it,
-3. answers **원문과 일치** (match), **왜곡됨** (distorted), **출처 없음** (no source) or **판단 불가** (cannot tell), with a quote that code has checked against the page and a short Korean summary,
+3. answers **원문과 일치** (match), **왜곡됨** (distorted), **출처 없음** (no source) or **판단 불가** (cannot tell), with a quote that code has checked against the page, a short Korean summary and a **신뢰도** (reliability) tag showing how well the source was checked,
 4. shows how other outlets framed the story.
 
 It runs entirely in the browser: no server, free AI models through OpenRouter, free search engines (Bing News, Naver News, DuckDuckGo). The interface is Korean.
@@ -44,6 +44,7 @@ I built the project with Claude Code over several sessions. A fixed rule in my i
 3. **Korean support:** Naver search, a month-by-month search for older events, reading `<div>`-based Korean article pages, and a language gate that catches Chinese characters free models leak into Korean.
 4. **Debugging wrong verdicts** (below), each time by diagnosing with logged runs before changing code.
 5. **Refactor for readability:** split into `core` (browser-independent pipeline), `background`, `content`, `ui`, with registries for search providers and site readers.
+6. **Feedback round:** parallel searches and per-step timing (the free models, not crawling, turned out to be the bottleneck); the judge no longer sees outlet names; a reliability tag; a short intro and key strength under each model in the popup.
 
 ## Claude Code evidence and verification
 
