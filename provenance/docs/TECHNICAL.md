@@ -159,7 +159,7 @@ A typical two-claim trace makes about 6–10 model calls and 10–40 search requ
 
 **Speed.** A search step's queries and the open-search engines run in parallel (the pacer still spaces requests), and a page that has not answered in 8 seconds is skipped. `node dev/run.mjs` prints the time per step (`stats.ms`). In practice the free models, not the searches, dominate: in a live two-claim run on 2026-11-26, searches took about 16 s in total and page reads under 1 s, while the model stages took most of the 108 s, with translation alone at 70 s because every Google model was busy.
 
-**Model notes.** The popup shows a one-line Korean intro under each model picker (`ui/shared/model-notes.js`): hand-written notes (intro, key strength, suited stages) for models this project has tested, otherwise the first sentence of OpenRouter's description plus a strength derived from the context size.
+**Model notes.** The popup shows a one-line Korean intro under each model picker (`ui/shared/model-notes.js`): hand-written notes (intro, key strength, suited stages) for models this project has tested, otherwise a Korean line built from facts: the maker (from the model id), the size (from the name or id, with the active size for mixture-of-experts models) and a strength derived from the context size. OpenRouter's own descriptions are English, so they are not shown.
 
 ## 7. Project structure
 

@@ -367,8 +367,11 @@ globalThis.fetch = real;
 {
   const { modelNote } = await import('../src/ui/shared/model-notes.js');
   assert.match(modelNote('google/gemma-4-31b-it:free', { ctx: 131072 }), /한국어.*\n.*번역.*문맥 131K/s);
-  assert.equal(modelNote('x/y:free', { description: 'A small model.' }), 'A small model.');
-  assert.equal(modelNote('x/y:free', { description: 'A small model.', ctx: 200000 }), 'A small model.\n강점: 긴 기사도 한 번에 읽어요 · 문맥 200K');
+  assert.equal(modelNote('meta-llama/llama-3.3-70b-instruct:free', { name: 'Meta: Llama 3.3 70B Instruct (free)', ctx: 131072 }),
+    '메타에서 만든 70B 무료 모델이에요\n강점: 긴 기사도 한 번에 읽어요 · 문맥 131K');
+  assert.equal(modelNote('newlab/tiny:free', {}), 'newlab에서 만든 무료 모델이에요', 'unknown maker, no size, no context');
+  assert.match(modelNote('nvidia/nemotron-3-ultra-550b-a55b:free', {}), /^엔비디아에서 만든 550B\(한 번에 55B 사용\) 무료 모델/);
+  for (const id of ['qwen/qwen3-32b:free', 'x/y:free']) assert.ok(!/[A-Za-z]{4,}[^)]*\.$/.test(modelNote(id, { ctx: 32000 })), 'no English sentence');
 }
 
 console.log('selftest OK');
